@@ -1,0 +1,8 @@
+{
+  "appId": "com.globalsmartacademy.driver",
+  "appName": "GSA Driver",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
