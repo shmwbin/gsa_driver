@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>GLOBAL SMART ACADEMY - Driver Live GPS</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background: #020617; color: #f8fafc; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 1rem; }
+        .app-container { width: 100%; max-width: 440px; margin: auto; }
+        .header-card { background: linear-gradient(135deg, #022c22 0%, #065f46 100%); color: white; padding: 1.25rem; border-radius: 16px; text-align: center; box-shadow: 0 8px 20px rgba(6, 95, 70, 0.35); margin-bottom: 1rem; border: 1px solid #059669; }
+        .header-card img { width: 54px; height: 54px; border-radius: 50%; border: 2px solid #fcd34d; object-fit: cover; background: #fff; margin-bottom: 6px; }
+        .header-card h1 { font-size: 1.25rem; font-weight: 800; color: #fcd34d; }
+        .header-card p { font-size: 0.78rem; color: #d1fae5; margin-top: 2px; }
+        .card { background: #0f172a; padding: 1.35rem; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.45); border: 1px solid #1e293b; margin-bottom: 1rem; }
+        .card-title { font-size: 1rem; font-weight: 700; color: #34d399; margin-bottom: 1rem; border-bottom: 1px solid #1e293b; padding-bottom: 0.45rem; display: flex; justify-content: space-between; align-items: center; }
+        .form-group { margin-bottom: 0.85rem; }
+        label { display: block; font-size: 0.82rem; font-weight: 600; color: #94a3b8; margin-bottom: 0.3rem; }
+        input { width: 100%; padding: 0.75rem 0.85rem; border: 1.5px solid #334155; border-radius: 10px; font-size: 0.95rem; outline: none; background: #020617; color: white; }
+        input:focus { border-color: #10b981; }
+        .btn { width: 100%; padding: 0.85rem 1rem; border: none; border-radius: 12px; font-size: 0.98rem; font-weight: 700; cursor: pointer; color: white; display: flex; align-items: center; justify-content: center; }
+        .btn-login { background: #059669; }
+        .btn-start { background: #059669; }
+        .btn-stop { background: #dc2626; }
+        .driver-badge { background: #020617; border: 1.5px solid #1e293b; border-radius: 12px; padding: 0.85rem; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; }
+        .radar-box { display: flex; flex-direction: column; align-items: center; padding: 1.25rem; border-radius: 14px; background: #020617; border: 1.5px dashed #334155; margin-bottom: 1rem; }
+        .pulse-dot { width: 20px; height: 20px; border-radius: 50%; background: #64748b; margin-bottom: 0.6rem; }
+        .pulse-active { background: #10b981; box-shadow: 0 0 16px #10b981; }
+        .gps-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; margin-top: 0.75rem; }
+        .stat-box { background: #0f172a; border: 1px solid #1e293b; padding: 0.5rem; border-radius: 8px; text-align: center; }
+        .stat-box span { display: block; font-size: 0.68rem; color: #94a3b8; }
+        .stat-box strong { font-size: 0.85rem; font-family: monospace; color: #34d399; }
+        .status-banner { margin-top: 0.75rem; padding: 0.65rem; border-radius: 8px; font-size: 0.84rem; font-weight: 600; text-align: center; display: none; }
+        .status-ok { background: #064e3b; color: #6ee7b7; border: 1px solid #059669; }
+        .status-err { background: #7f1d1d; color: #fca5a5; border: 1px solid #dc2626; }
+    </style>
+</head>
+<body>
+
+<!-- Onboarding Permission Screen -->
+<div id="permissionModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(2,6,23,0.98); z-index:99999; padding:1.25rem; box-sizing:border-box; color:white; overflow-y:auto;">
+    <div style="max-width:400px; margin:1rem auto; text-align:center;">
+        <div style="font-size:2.5rem; margin-bottom:0.3rem;">🛡️</div>
+        <h2 style="font-size:1.2rem; color:#fcd34d; margin-bottom:0.3rem;">ডিউটি অনবোর্ডিং সেটআপ</h2>
+        <p style="font-size:0.8rem; color:#94a3b8; margin-bottom:1rem;">নিরবচ্ছিন্ন লাইভ GPS ট্র্যাকিংয়ের জন্য নিচের দুটি অনুমতি দিন:</p>
+
+        <div style="background:#0f172a; padding:0.9rem; border-radius:12px; margin-bottom:0.8rem; text-align:left; border:1px solid #1e293b;">
+            <strong style="color:#34d399; font-size:0.88rem;">১. Display over other apps</strong>
+            <p style="font-size:0.75rem; color:#94a3b8; margin:4px 0 8px;">ফোন কল বা অন্য অ্যাপ খুললেও ট্র্যাকার সচল রাখতে এটি অন করুন।</p>
+            <button class="btn btn-login" style="padding:0.55rem; font-size:0.82rem;" onclick="openOverlaySettings()">⚙️ ১. ওভারলে অনুমতি দিন</button>
+        </div>
+
+        <div style="background:#0f172a; padding:0.9rem; border-radius:12px; margin-bottom:1rem; text-align:left; border:1px solid #1e293b;">
+            <strong style="color:#f59e0b; font-size:0.88rem;">২. ব্যাটারি সেভার বন্ধ (Unrestricted)</strong>
+            <p style="font-size:0.75rem; color:#94a3b8; margin:4px 0 8px;">Battery সেটিংসে গিয়ে "Unrestricted" সিলেক্ট করুন।</p>
+            <button class="btn" style="padding:0.55rem; font-size:0.82rem; background:#0284c7;" onclick="openBatterySettingsStep()">🔋 ২. ব্যাটারি সেটিংস নির্দেশিকা</button>
+        </div>
+
+        <button class="btn" style="background:#10b981; padding:0.8rem; font-size:0.95rem;" onclick="completePermissionSetup()">
+            ✅ সব কনফিগার সম্পন্ন (প্রবেশ করুন)
+        </button>
+    </div>
+</div>
+
+<div class="app-container">
+    <div class="header-card">
+        <img src="https://res.cloudinary.com/xrxmjkax/image/upload/v1795971971/logo.webp" alt="GSA Logo">
+        <h1>GLOBAL SMART ACADEMY</h1>
+        <p>Managed by TAQWA • 🚐 স্কুল ভ্যান ড্রাইভার লাইভ ট্র্যাকার</p>
+    </div>
+
+    <!-- ড্রাইভার লগইন (পাসওয়ার্ড ছাড়াই শুধু কোড দিয়ে) -->
+    <div class="card" id="loginView">
+        <div class="card-title">🚐 ড্রাইভার লগইন (কোড দিয়ে)</div>
+        <div class="form-group">
+            <label>ড্রাইভার কোড (Driver Code) *</label>
+            <input type="text" id="dCode" placeholder="যেমন: DRV-001" style="text-transform:uppercase;">
+        </div>
+        <div class="form-group">
+            <label>ড্রাইভারের নাম *</label>
+            <input type="text" id="dName" placeholder="আপনার নাম লিখুন">
+        </div>
+        <div class="form-group">
+            <label>গাড়ির নম্বর *</label>
+            <input type="text" id="dVehicle" placeholder="যেমন: WB-25-XXXX">
+        </div>
+        <button class="btn btn-login" onclick="handleDriverLogin()">✅ ড্যাশবোর্ডে প্রবেশ করুন</button>
+    </div>
+
+    <!-- ড্যাশবোর্ড -->
+    <div class="card" id="dashboardView" style="display:none;">
+        <div class="card-title">
+            <span>📡 লাইভ ট্র্যাকার কনসোল</span>
+            <button style="background:transparent; border:none; color:#94a3b8; font-size:0.8rem; cursor:pointer;" onclick="handleLogout()">লগআউট</button>
+        </div>
+
+        <div class="driver-badge">
+            <div>
+                <h3 id="dispCode" style="color:#fcd34d;">DRV-001</h3>
+                <p id="dispDetails" style="font-size:0.8rem; color:#94a3b8;">Driver Name • Vehicle</p>
+            </div>
+            <span style="font-size:1.6rem;">🚐</span>
+        </div>
+
+        <div class="radar-box">
+            <div id="pulseIndicator" class="pulse-dot"></div>
+            <strong id="gpsStateTitle" style="color:#94a3b8;">জিপিএস বন্ধ আছে (Offline)</strong>
+            <p style="font-size:0.75rem; color:#64748b; margin-top:3px;">
+                ডিউটি অন থাকলে স্ক্রিন কখনোই স্লিপ হবে না।
+            </p>
+
+            <div class="gps-stats">
+                <div class="stat-box"><span>LATITUDE</span><strong id="latVal">--.------</strong></div>
+                <div class="stat-box"><span>LONGITUDE</span><strong id="lngVal">--.------</strong></div>
+                <div class="stat-box"><span>ACCURACY</span><strong id="accVal">-- m</strong></div>
+                <div class="stat-box"><span>LAST SYNC</span><strong id="syncTimeVal">--:--:--</strong></div>
+            </div>
+        </div>
+
+        <button id="toggleGpsBtn" class="btn btn-start" onclick="toggleTracking()">
+            🟢 ডিউটি শুরু করুন (Start Live GPS)
+        </button>
+
+        <div id="statusMsg" class="status-banner"></div>
+    </div>
+</div>
+
+<script>
+    // আপনার Global Smart Academy Apps Script URL (সরাসরি কানেক্টেড)
+    const LIVE_TRACKER_GAS_URL = "https://script.google.com/macros/s/AKfycbyLCQIdyEkpx7Jtsug_5k4DpRjrdAyWuQ8IFnnmgExUNPYSbjdrJG73Yr-9G1d9Htr28Q/exec";
+
+    let isTracking = false;
+    let syncIntervalTimer = null;
+    let latestCoords = null;
+    let geoWatchId = null;
+
+    window.onload = function() {
+        checkPermissionWizard();
+        checkSavedLogin();
+        setupKioskGuards();
+    };
+
+    function checkPermissionWizard() {
+        if (!localStorage.getItem("GSA_OVERLAY_SETUP_DONE")) {
+            document.getElementById("permissionModal").style.display = "block";
+        }
+    }
+
+    function openOverlaySettings() {
+        try {
+            window.location.href = "intent:#Intent;action=android.settings.action.MANAGE_OVERLAY_PERMISSION;package=com.globalsmartacademy.driver;end";
+        } catch(e) {
+            alert("Settings > Apps > Special App Access > Display Over Other Apps এ গিয়ে GSA Driver চালু করুন।");
+        }
+    }
+
+    function openBatterySettingsStep() {
+        alert("Settings > Apps > GSA Driver > Battery-তে গিয়ে 'Unrestricted' বা 'No restrictions' বেছে নিন।");
+    }
+
+    function completePermissionSetup() {
+        localStorage.setItem("GSA_OVERLAY_SETUP_DONE", "true");
+        document.getElementById("permissionModal").style.display = "none";
+    }
+
+    function checkSavedLogin() {
+        const savedDriver = localStorage.getItem("GSA_DRIVER_PROFILE");
+        if (savedDriver) {
+            const profile = JSON.parse(savedDriver);
+            if (profile && profile.driverCode) showDashboard(profile);
+        }
+    }
+
+    function handleDriverLogin() {
+        const driverCode = document.getElementById("dCode").value.trim().toUpperCase();
+        const driverName = document.getElementById("dName").value.trim();
+        const vehicleNo = document.getElementById("dVehicle").value.trim();
+
+        if (!driverCode || !driverName) {
+            alert("ড্রাইভার কোড ও নাম লিখুন!");
+            return;
+        }
+
+        const profile = { driverCode, driverName, vehicleNo: vehicleNo || "School Van" };
+        localStorage.setItem("GSA_DRIVER_PROFILE", JSON.stringify(profile));
+        showDashboard(profile);
+    }
+
+    function showDashboard(profile) {
+        document.getElementById("loginView").style.display = "none";
+        document.getElementById("dashboardView").style.display = "block";
+        document.getElementById("dispCode").innerText = profile.driverCode;
+        document.getElementById("dispDetails").innerText = `${profile.driverName} • ${profile.vehicleNo}`;
+    }
+
+    function handleLogout() {
+        if (isTracking) stopTracking();
+        localStorage.removeItem("GSA_DRIVER_PROFILE");
+        location.reload();
+    }
+
+    function toggleTracking() {
+        if (isTracking) stopTracking();
+        else startTracking();
+    }
+
+    function startTracking() {
+        if (!navigator.geolocation) {
+            alert("ফোনে জিপিএস সচল পাওয়া যায়নি।");
+            return;
+        }
+
+        isTracking = true;
+        document.getElementById("toggleGpsBtn").className = "btn btn-stop";
+        document.getElementById("toggleGpsBtn").innerText = "🔴 ডিউটি শেষ করুন (Stop Tracking)";
+        document.getElementById("pulseIndicator").classList.add("pulse-active");
+        document.getElementById("gpsStateTitle").innerText = "লাইভ ট্র্যাকিং সচল (Screen Kept ON)";
+        document.getElementById("gpsStateTitle").style.color = "#10b981";
+        showBanner("✅ ডিউটি চালু হয়েছে। ১৫ সেকেন্ড অন্তর শিটে সিঙ্ক হচ্ছে।", true);
+
+        geoWatchId = navigator.geolocation.watchPosition(
+            (pos) => {
+                latestCoords = {
+                    lat: pos.coords.latitude.toFixed(6),
+                    lng: pos.coords.longitude.toFixed(6),
+                    acc: Math.round(pos.coords.accuracy)
+                };
+                document.getElementById("latVal").innerText = latestCoords.lat;
+                document.getElementById("lngVal").innerText = latestCoords.lng;
+                document.getElementById("accVal").innerText = latestCoords.acc + " m";
+            },
+            (err) => showBanner("⚠️ GPS সিগন্যাল খুঁজছে... লোকেশন অন রাখুন।", false),
+            { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 }
+        );
+
+        setTimeout(pushLocationToSheet, 2500);
+
+        if (syncIntervalTimer) clearInterval(syncIntervalTimer);
+        syncIntervalTimer = setInterval(() => {
+            if (isTracking && latestCoords) pushLocationToSheet();
+        }, 15000);
+    }
+
+    function stopTracking() {
+        if (!confirm("ডিউটি শেষ করতে চান? ট্র্যাকিং বন্ধ হয়ে যাবে।")) return;
+
+        if (geoWatchId) {
+            navigator.geolocation.clearWatch(geoWatchId);
+            geoWatchId = null;
+        }
+        if (syncIntervalTimer) {
+            clearInterval(syncIntervalTimer);
+            syncIntervalTimer = null;
+        }
+
+        isTracking = false;
+        sendOfflineStatus();
+
+        document.getElementById("toggleGpsBtn").className = "btn btn-start";
+        document.getElementById("toggleGpsBtn").innerText = "🟢 ডিউটি শুরু করুন (Start Live GPS)";
+        document.getElementById("pulseIndicator").classList.remove("pulse-active");
+        document.getElementById("gpsStateTitle").innerText = "জিপিএস বন্ধ আছে (Offline)";
+        document.getElementById("gpsStateTitle").style.color = "#94a3b8";
+        showBanner("ট্র্যাকিং বন্ধ করা হয়েছে।", true);
+    }
+
+    function setupKioskGuards() {
+        window.addEventListener("beforeunload", (e) => {
+            if (isTracking) {
+                sendOfflineStatus();
+                e.preventDefault();
+                e.returnValue = "ডিউটি চলাকালীন অ্যাপ বন্ধ করবেন না!";
+            }
+        });
+    }
+
+    function pushLocationToSheet() {
+        if (!latestCoords) return;
+        const profile = JSON.parse(localStorage.getItem("GSA_DRIVER_PROFILE") || "{}");
+        if (!profile.driverCode) return;
+
+        fetch(LIVE_TRACKER_GAS_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+                action: "updateDriverGPS",
+                driverCode: profile.driverCode,
+                driverName: profile.driverName,
+                vehicleNo: profile.vehicleNo,
+                lat: latestCoords.lat,
+                lng: latestCoords.lng,
+                tripStatus: "ACTIVE"
+            })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data && data.success) {
+                const now = new Date();
+                document.getElementById("syncTimeVal").innerText = now.toLocaleTimeString('en-IN', { hour12: false });
+                showBanner("✅ শিটে লোকেশন আপডেট হয়েছে (" + now.toLocaleTimeString() + ")", true);
+            } else {
+                showBanner("❌ আপডেট এরর: " + (data.error || "Unknown"), false);
+            }
+        })
+        .catch(err => showBanner("❌ নেটওয়ার্ক এরর, আবার চেষ্টা চলছে...", false));
+    }
+
+    function sendOfflineStatus() {
+        const profile = JSON.parse(localStorage.getItem("GSA_DRIVER_PROFILE") || "{}");
+        if (!profile.driverCode) return;
+
+        const payload = JSON.stringify({
+            action: "updateDriverGPS",
+            driverCode: profile.driverCode,
+            driverName: profile.driverName,
+            vehicleNo: profile.vehicleNo,
+            lat: "OFFLINE",
+            lng: "OFFLINE",
+            tripStatus: "OFFLINE"
+        });
+
+        if (navigator.sendBeacon) {
+            navigator.sendBeacon(LIVE_TRACKER_GAS_URL, payload);
+        } else {
+            fetch(LIVE_TRACKER_GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: payload, keepalive: true }).catch(() => {});
+        }
+    }
+
+    function showBanner(msg, isOk) {
+        const el = document.getElementById("statusMsg");
+        el.style.display = "block";
+        el.innerText = msg;
+        el.className = "status-banner " + (isOk ? "status-ok" : "status-err");
+    }
+</script>
+</body>
+</html>
