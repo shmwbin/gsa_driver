@@ -27,8 +27,17 @@ jobs:
       - name: Install NPM Packages
         run: npm install
 
-      - name: Generate Capacitor Android Platform
+      - name: Ensure www/index.html Exists & Generate Capacitor Android Platform
         run: |
+          mkdir -p www
+          if [ ! -f "www/index.html" ]; then
+            if [ -f "gsa_driver/www/index.html" ]; then
+              cp gsa_driver/www/index.html www/index.html
+            elif [ -f "index.html" ]; then
+              cp index.html www/index.html
+            fi
+          fi
+          ls -la www/
           npx cap add android
           npx cap sync android
 
@@ -36,7 +45,7 @@ jobs:
         run: |
           if [ -f "gsadriver.png" ]; then
             python3 -c '
-          import os, shutil
+          import os
           from PIL import Image
           src = "gsadriver.png"
           res_dir = "android/app/src/main/res"
