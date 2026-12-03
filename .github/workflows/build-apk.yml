@@ -32,6 +32,34 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Apply Custom Driver App Icon (gsadriver.png)
+        run: |
+          if [ -f "gsadriver.png" ]; then
+            python3 -c '
+          import os, shutil
+          from PIL import Image
+          src = "gsadriver.png"
+          res_dir = "android/app/src/main/res"
+          sizes = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192
+          }
+          for folder, px in sizes.items():
+              out_dir = os.path.join(res_dir, folder)
+              if os.path.isdir(out_dir):
+                  for fname in ["ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"]:
+                      out_path = os.path.join(out_dir, fname)
+                      if os.path.exists(out_path):
+                          Image.open(src).convert("RGBA").resize((px, px), Image.Resampling.LANCZOS).save(out_path, "PNG")
+          print("Applied gsadriver.png to Android mipmap icons!")
+          ' || find android/app/src/main/res -name "ic_launcher*.png" -exec cp gsadriver.png {} \;
+          else
+            echo "gsadriver.png not found, keeping default icon."
+          fi
+
       - name: Inject Android Background Permissions & Window Flags
         run: |
           node inject.js
