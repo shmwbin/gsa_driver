@@ -33,16 +33,47 @@
         .status-banner { margin-top: 0.75rem; padding: 0.65rem; border-radius: 8px; font-size: 0.84rem; font-weight: 600; text-align: center; display: none; }
         .status-ok { background: #064e3b; color: #6ee7b7; border: 1px solid #059669; }
         .status-err { background: #7f1d1d; color: #fca5a5; border: 1px solid #dc2626; }
+
+        /* Passcode Lock Screen */
+        #gsaPasscodeLock {
+            position: fixed; inset: 0; z-index: 1000000;
+            background: linear-gradient(145deg, #091c3e, #143a7b);
+            display: flex; align-items: center; justify-content: center; padding: 20px;
+        }
+        .passcode-card {
+            background: #0f172a; color: #f8fafc; width: 100%; max-width: 360px;
+            border-radius: 20px; padding: 26px 22px; text-align: center;
+            box-shadow: 0 24px 50px rgba(0,0,0,0.55); border: 1px solid #1e293b; border-top: 5px solid #f59e0b;
+        }
+        .passcode-card img { width: 70px; height: 70px; border-radius: 50%; object-fit: cover; background: #fff; border: 2px solid #fbbf24; margin: 0 auto 10px; display: block; }
+        .passcode-input {
+            width: 100%; padding: 12px; font-size: 1.15rem; text-align: center;
+            letter-spacing: 6px; font-weight: 800; border: 2px solid #334155;
+            border-radius: 12px; outline: none; background: #020617; color: #fcd34d; margin: 12px 0;
+        }
+        .passcode-input:focus { border-color: #f59e0b; }
     </style>
 </head>
 <body>
+
+<!-- Academy Passcode Lock (743424) -->
+<div id="gsaPasscodeLock">
+    <div class="passcode-card">
+        <img src="https://res.cloudinary.com/xrxmjkax/image/upload/v1795971971/logo.webp" alt="GSA Logo">
+        <h2 style="font-size:1.15rem; font-weight:800; color:#fcd34d;">GLOBAL SMART ACADEMY</h2>
+        <p style="font-size:0.78rem; color:#cbd5e1; margin-top:4px;">Driver App Security • Enter Academy Passcode</p>
+        <input type="password" id="gsaPinInput" class="passcode-input" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="off">
+        <button type="button" class="btn" style="background:linear-gradient(135deg,#d97706,#f59e0b); color:#091c3e;" onclick="unlockDriverPasscode()">🔓 Unlock Driver App</button>
+        <p id="gsaPinErr" style="color:#f87171; font-size:0.8rem; font-weight:700; margin-top:10px; display:none;">❌ ভুল পাসকোড! সঠিক কোড দিন।</p>
+    </div>
+</div>
 
 <!-- Onboarding Permission Screen -->
 <div id="permissionModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(2,6,23,0.98); z-index:99999; padding:1.25rem; box-sizing:border-box; color:white; overflow-y:auto;">
     <div style="max-width:400px; margin:1rem auto; text-align:center;">
         <div style="font-size:2.5rem; margin-bottom:0.3rem;">🛡️</div>
         <h2 style="font-size:1.2rem; color:#fcd34d; margin-bottom:0.3rem;">ডিউটি অনবোর্ডিং সেটআপ</h2>
-        <p style="font-size:0.8rem; color:#94a3b8; margin-bottom:1rem;">নিরবচ্ছিন্ন লাইভ GPS ট্র্যাকিংয়ের জন্য নিচের দুটি অনুমতি দিন:</p>
+        <p style="font-size:0.8rem; color:#94a3b8; margin-bottom:1rem;">নিরবচ্ছিন্ন লাইভ GPS ট্র্যাকিংয়ের জন্য নিচের দুটি অনুমতি দিন:</p>
 
         <div style="background:#0f172a; padding:0.9rem; border-radius:12px; margin-bottom:0.8rem; text-align:left; border:1px solid #1e293b;">
             <strong style="color:#34d399; font-size:0.88rem;">১. Display over other apps</strong>
@@ -69,9 +100,9 @@
         <p>Managed by TAQWA • 🚐 স্কুল ভ্যান ড্রাইভার লাইভ ট্র্যাকার</p>
     </div>
 
-    <!-- ড্রাইভার লগইন (পাসওয়ার্ড ছাড়াই শুধু কোড দিয়ে) -->
+    <!-- ড্রাইভার লগইন (পাসওয়ার্ড ছাড়াই শুধু কোড দিয়ে) -->
     <div class="card" id="loginView">
-        <div class="card-title">🚐 ড্রাইভার লগইন (কোড দিয়ে)</div>
+        <div class="card-title">🚐 ড্রাইভার লগইন (কোড দিয়ে)</div>
         <div class="form-group">
             <label>ড্রাইভার কোড (Driver Code) *</label>
             <input type="text" id="dCode" placeholder="যেমন: DRV-001" style="text-transform:uppercase;">
@@ -126,7 +157,38 @@
 </div>
 
 <script>
-    // আপনার Global Smart Academy Apps Script URL (সরাসরি কানেক্টেড)
+    const ACADEMY_PASSCODE = "743424";
+    const PASSCODE_STORAGE_KEY = "GSA_DRIVER_PASSCODE_OK";
+
+    function unlockDriverPasscode() {
+        const inp = document.getElementById("gsaPinInput");
+        const err = document.getElementById("gsaPinErr");
+        const val = (inp.value || "").trim();
+
+        if (val === ACADEMY_PASSCODE) {
+            localStorage.setItem(PASSCODE_STORAGE_KEY, ACADEMY_PASSCODE);
+            document.getElementById("gsaPasscodeLock").style.display = "none";
+            if (err) err.style.display = "none";
+        } else {
+            if (err) err.style.display = "block";
+            inp.value = "";
+            inp.focus();
+        }
+    }
+
+    function initPasscodeGuard() {
+        const lockEl = document.getElementById("gsaPasscodeLock");
+        const inp = document.getElementById("gsaPinInput");
+        if (localStorage.getItem(PASSCODE_STORAGE_KEY) === ACADEMY_PASSCODE && lockEl) {
+            lockEl.style.display = "none";
+        }
+        if (inp) {
+            inp.addEventListener("keydown", function(e) {
+                if (e.key === "Enter") unlockDriverPasscode();
+            });
+        }
+    }
+
     const LIVE_TRACKER_GAS_URL = "https://script.google.com/macros/s/AKfycbyLCQIdyEkpx7Jtsug_5k4DpRjrdAyWuQ8IFnnmgExUNPYSbjdrJG73Yr-9G1d9Htr28Q/exec";
 
     let isTracking = false;
@@ -135,6 +197,7 @@
     let geoWatchId = null;
 
     window.onload = function() {
+        initPasscodeGuard();
         checkPermissionWizard();
         checkSavedLogin();
         setupKioskGuards();
@@ -155,7 +218,7 @@
     }
 
     function openBatterySettingsStep() {
-        alert("Settings > Apps > GSA Driver > Battery-তে গিয়ে 'Unrestricted' বা 'No restrictions' বেছে নিন।");
+        alert("Settings > Apps > GSA Driver > Battery-তে গিয়ে 'Unrestricted' বা 'No restrictions' বেছে নিন।");
     }
 
     function completePermissionSetup() {
@@ -206,7 +269,7 @@
 
     function startTracking() {
         if (!navigator.geolocation) {
-            alert("ফোনে জিপিএস সচল পাওয়া যায়নি।");
+            alert("ফোনে জিপিএস সচল পাওয়া যায়নি।");
             return;
         }
 
@@ -242,7 +305,7 @@
     }
 
     function stopTracking() {
-        if (!confirm("ডিউটি শেষ করতে চান? ট্র্যাকিং বন্ধ হয়ে যাবে।")) return;
+        if (!confirm("ডিউটি শেষ করতে চান? ট্র্যাকিং বন্ধ হয়ে যাবে।")) return;
 
         if (geoWatchId) {
             navigator.geolocation.clearWatch(geoWatchId);
