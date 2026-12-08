@@ -78,16 +78,16 @@
         <div style="background:#0f172a; padding:0.9rem; border-radius:12px; margin-bottom:0.8rem; text-align:left; border:1px solid #1e293b;">
             <strong style="color:#34d399; font-size:0.88rem;">১. Display over other apps</strong>
             <p style="font-size:0.75rem; color:#94a3b8; margin:4px 0 8px;">ফোন কল বা অন্য অ্যাপ খুললেও ট্র্যাকার সচল রাখতে এটি অন করুন।</p>
-            <button class="btn btn-login" style="padding:0.55rem; font-size:0.82rem;" onclick="openOverlaySettings()">⚙️ ১. ওভারলে অনুমতি দিন</button>
+            <button type="button" class="btn btn-login" style="padding:0.55rem; font-size:0.82rem;" onclick="openOverlaySettings()">⚙️ ১. ওভারলে অনুমতি দিন</button>
         </div>
 
         <div style="background:#0f172a; padding:0.9rem; border-radius:12px; margin-bottom:1rem; text-align:left; border:1px solid #1e293b;">
             <strong style="color:#f59e0b; font-size:0.88rem;">২. ব্যাটারি সেভার বন্ধ (Unrestricted)</strong>
             <p style="font-size:0.75rem; color:#94a3b8; margin:4px 0 8px;">Battery সেটিংসে গিয়ে "Unrestricted" সিলেক্ট করুন।</p>
-            <button class="btn" style="padding:0.55rem; font-size:0.82rem; background:#0284c7;" onclick="openBatterySettingsStep()">🔋 ২. ব্যাটারি সেটিংস নির্দেশিকা</button>
+            <button type="button" class="btn" style="padding:0.55rem; font-size:0.82rem; background:#0284c7;" onclick="openBatterySettingsStep()">🔋 ২. ব্যাটারি সেটিংস নির্দেশিকা</button>
         </div>
 
-        <button class="btn" style="background:#10b981; padding:0.8rem; font-size:0.95rem;" onclick="completePermissionSetup()">
+        <button type="button" class="btn" style="background:#10b981; padding:0.8rem; font-size:0.95rem;" onclick="completePermissionSetup()">
             ✅ সব কনফিগার সম্পন্ন (প্রবেশ করুন)
         </button>
     </div>
@@ -100,7 +100,7 @@
         <p>Managed by TAQWA • 🚐 স্কুল ভ্যান ড্রাইভার লাইভ ট্র্যাকার</p>
     </div>
 
-    <!-- ড্রাইভার লগইন (পাসওয়ার্ড ছাড়াই শুধু কোড দিয়ে) -->
+    <!-- ড্রাইভার লগইন -->
     <div class="card" id="loginView">
         <div class="card-title">🚐 ড্রাইভার লগইন (কোড দিয়ে)</div>
         <div class="form-group">
@@ -115,14 +115,14 @@
             <label>গাড়ির নম্বর *</label>
             <input type="text" id="dVehicle" placeholder="যেমন: WB-25-XXXX">
         </div>
-        <button class="btn btn-login" onclick="handleDriverLogin()">✅ ড্যাশবোর্ডে প্রবেশ করুন</button>
+        <button type="button" class="btn btn-login" onclick="handleDriverLogin()">✅ ড্যাশবোর্ডে প্রবেশ করুন</button>
     </div>
 
     <!-- ড্যাশবোর্ড -->
     <div class="card" id="dashboardView" style="display:none;">
         <div class="card-title">
             <span>📡 লাইভ ট্র্যাকার কনসোল</span>
-            <button style="background:transparent; border:none; color:#94a3b8; font-size:0.8rem; cursor:pointer;" onclick="handleLogout()">লগআউট</button>
+            <button type="button" style="background:transparent; border:none; color:#94a3b8; font-size:0.8rem; cursor:pointer;" onclick="handleLogout()">লগআউট</button>
         </div>
 
         <div class="driver-badge">
@@ -148,7 +148,7 @@
             </div>
         </div>
 
-        <button id="toggleGpsBtn" class="btn btn-start" onclick="toggleTracking()">
+        <button type="button" id="toggleGpsBtn" class="btn btn-start" onclick="toggleTracking()">
             🟢 ডিউটি শুরু করুন (Start Live GPS)
         </button>
 
@@ -159,6 +159,10 @@
 <script>
     const ACADEMY_PASSCODE = "743424";
     const PASSCODE_STORAGE_KEY = "GSA_DRIVER_PASSCODE_OK";
+
+    // Cloudflare D1 Worker Endpoint ও Driver PIN
+    const LIVE_TRACKER_API_URL = "https://gsa-backend.globalsmartacademy.workers.dev/api/driver/gps";
+    const DRIVER_PIN = "YOUR_DRIVER_PIN";
 
     function unlockDriverPasscode() {
         const inp = document.getElementById("gsaPinInput");
@@ -188,8 +192,6 @@
             });
         }
     }
-
-    const LIVE_TRACKER_GAS_URL = "https://script.google.com/macros/s/AKfycbyLCQIdyEkpx7Jtsug_5k4DpRjrdAyWuQ8IFnnmgExUNPYSbjdrJG73Yr-9G1d9Htr28Q/exec";
 
     let isTracking = false;
     let syncIntervalTimer = null;
@@ -279,28 +281,28 @@
         document.getElementById("pulseIndicator").classList.add("pulse-active");
         document.getElementById("gpsStateTitle").innerText = "লাইভ ট্র্যাকিং সচল (Screen Kept ON)";
         document.getElementById("gpsStateTitle").style.color = "#10b981";
-        showBanner("✅ ডিউটি চালু হয়েছে। ১৫ সেকেন্ড অন্তর শিটে সিঙ্ক হচ্ছে।", true);
+        showBanner("✅ ডিউটি চালু হয়েছে। ১৫ সেকেন্ড অন্তর D1 সার্ভারে সিঙ্ক হচ্ছে।", true);
 
         geoWatchId = navigator.geolocation.watchPosition(
             (pos) => {
                 latestCoords = {
-                    lat: pos.coords.latitude.toFixed(6),
-                    lng: pos.coords.longitude.toFixed(6),
+                    lat: Number(pos.coords.latitude.toFixed(6)),
+                    lng: Number(pos.coords.longitude.toFixed(6)),
                     acc: Math.round(pos.coords.accuracy)
                 };
-                document.getElementById("latVal").innerText = latestCoords.lat;
-                document.getElementById("lngVal").innerText = latestCoords.lng;
+                document.getElementById("latVal").innerText = latestCoords.lat.toFixed(6);
+                document.getElementById("lngVal").innerText = latestCoords.lng.toFixed(6);
                 document.getElementById("accVal").innerText = latestCoords.acc + " m";
             },
             (err) => showBanner("⚠️ GPS সিগন্যাল খুঁজছে... লোকেশন অন রাখুন।", false),
             { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 }
         );
 
-        setTimeout(pushLocationToSheet, 2500);
+        setTimeout(pushLocationToD1, 2500);
 
         if (syncIntervalTimer) clearInterval(syncIntervalTimer);
         syncIntervalTimer = setInterval(() => {
-            if (isTracking && latestCoords) pushLocationToSheet();
+            if (isTracking && latestCoords) pushLocationToD1();
         }, 15000);
     }
 
@@ -337,21 +339,23 @@
         });
     }
 
-    function pushLocationToSheet() {
+    function pushLocationToD1() {
         if (!latestCoords) return;
         const profile = JSON.parse(localStorage.getItem("GSA_DRIVER_PROFILE") || "{}");
         if (!profile.driverCode) return;
 
-        fetch(LIVE_TRACKER_GAS_URL, {
+        fetch(LIVE_TRACKER_API_URL, {
             method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            headers: {
+                "Content-Type": "application/json",
+                "X-Driver-Pin": DRIVER_PIN
+            },
             body: JSON.stringify({
-                action: "updateDriverGPS",
                 driverCode: profile.driverCode,
                 driverName: profile.driverName,
                 vehicleNo: profile.vehicleNo,
-                lat: latestCoords.lat,
-                lng: latestCoords.lng,
+                lat: Number(latestCoords.lat),
+                lng: Number(latestCoords.lng),
                 tripStatus: "ACTIVE"
             })
         })
@@ -360,33 +364,39 @@
             if (data && data.success) {
                 const now = new Date();
                 document.getElementById("syncTimeVal").innerText = now.toLocaleTimeString('en-IN', { hour12: false });
-                showBanner("✅ শিটে লোকেশন আপডেট হয়েছে (" + now.toLocaleTimeString() + ")", true);
+                showBanner("✅ D1 সার্ভারে লোকেশন আপডেট হয়েছে (" + now.toLocaleTimeString() + ")", true);
             } else {
                 showBanner("❌ আপডেট এরর: " + (data.error || "Unknown"), false);
             }
         })
-        .catch(err => showBanner("❌ নেটওয়ার্ক এরর, আবার চেষ্টা চলছে...", false));
+        .catch(() => showBanner("❌ নেটওয়ার্ক এরর, আবার চেষ্টা চলছে...", false));
     }
 
     function sendOfflineStatus() {
         const profile = JSON.parse(localStorage.getItem("GSA_DRIVER_PROFILE") || "{}");
         if (!profile.driverCode) return;
 
-        const payload = JSON.stringify({
-            action: "updateDriverGPS",
+        const latVal = latestCoords ? Number(latestCoords.lat) : 0;
+        const lngVal = latestCoords ? Number(latestCoords.lng) : 0;
+
+        const payloadObj = {
             driverCode: profile.driverCode,
             driverName: profile.driverName,
             vehicleNo: profile.vehicleNo,
-            lat: "OFFLINE",
-            lng: "OFFLINE",
+            lat: latVal,
+            lng: lngVal,
             tripStatus: "OFFLINE"
-        });
+        };
 
-        if (navigator.sendBeacon) {
-            navigator.sendBeacon(LIVE_TRACKER_GAS_URL, payload);
-        } else {
-            fetch(LIVE_TRACKER_GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: payload, keepalive: true }).catch(() => {});
-        }
+        fetch(LIVE_TRACKER_API_URL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-Driver-Pin": DRIVER_PIN
+            },
+            body: JSON.stringify(payloadObj),
+            keepalive: true
+        }).catch(() => {});
     }
 
     function showBanner(msg, isOk) {
