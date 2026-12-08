@@ -121,7 +121,7 @@
     <!-- ড্যাশবোর্ড -->
     <div class="card" id="dashboardView" style="display:none;">
         <div class="card-title">
-            <span>📡 লাইভ ট্র্যাকার কনসোল</span>
+            <span>📡 ড্রাইভার ভাই দয়া করে ডিউটি চলাকালিন স্ক্রিন বন্ধ করবেন না (ফোন আসলে ধরতে পারেন, কিন্তু এই স্ক্রিন এ আবার ফিরে আসবেন। স্ক্রিন নিজে থেকে বন্ধ হবে না। - SHMspace</span>
             <button type="button" style="background:transparent; border:none; color:#94a3b8; font-size:0.8rem; cursor:pointer;" onclick="handleLogout()">লগআউট</button>
         </div>
 
@@ -281,7 +281,7 @@
         document.getElementById("pulseIndicator").classList.add("pulse-active");
         document.getElementById("gpsStateTitle").innerText = "লাইভ ট্র্যাকিং সচল (Screen Kept ON)";
         document.getElementById("gpsStateTitle").style.color = "#10b981";
-        showBanner("✅ ডিউটি চালু হয়েছে। ১৫ সেকেন্ড অন্তর D1 সার্ভারে সিঙ্ক হচ্ছে।", true);
+        showBanner("✅ ডিউটি চালু হয়েছে। ১৫ সেকেন্ড অন্তর SHM সার্ভারে সিঙ্ক হচ্ছে।", true);
 
         geoWatchId = navigator.geolocation.watchPosition(
             (pos) => {
